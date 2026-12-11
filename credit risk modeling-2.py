@@ -11,20 +11,25 @@ from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plt # plotting
 import numpy as np # linear algebra
 import os # accessing directory structure
+from pathlib import Path
 import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)
 import seaborn as sns
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression, RidgeClassifier
 from sklearn.metrics import accuracy_score,classification_report,confusion_matrix,mean_squared_error
 import warnings
-warnings.filterwarnings('ignore')
-get_ipython().run_line_magic('matplotlib', 'inline')
+
+if 'get_ipython' in globals():
+    get_ipython().run_line_magic('matplotlib', 'inline')
 
 
 # In[2]:
 
 
-df1 = pd.read_csv(r"C:\Users\anjal\Downloads\default of credit card clients.csv")
+data_path = Path(os.environ.get("CREDIT_DATA_PATH", "data/credit.csv"))
+if not data_path.is_file():
+    raise FileNotFoundError("Set CREDIT_DATA_PATH to the approved credit dataset CSV")
+df1 = pd.read_csv(data_path)
 nRow, nCol = df1.shape
 print(f'There are {nRow} rows and {nCol} columns')
 
@@ -189,7 +194,7 @@ plt.title('Credit Limit Distribution by Defaulter')
 plt.show()
 
 # Correlation heatmap
-corr_matrix = defaulters.corr()
+corr_matrix = defaulters.select_dtypes(include='number').corr()
 plt.figure(figsize=(12, 8))
 sns.heatmap(corr_matrix, annot=True, cmap='coolwarm', vmin=-1, vmax=1)
 plt.title('Correlation Heatmap')
